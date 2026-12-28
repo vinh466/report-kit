@@ -1,0 +1,18 @@
+# report-kit
+
+> Reports as code. You write a TypeScript file that says what a report must tell; `report-kit render` checks it, lays it out and draws it as an Excalidraw board (.excalidraw and .png). `report-kit read` turns a board back into text, with what a person changed by hand.
+
+Run without installing: `npx -y github:vinh466/report-kit guide`. Read the guide first, then the page of each block you use.
+
+## Guide
+
+- [How to write a board](https://raw.githubusercontent.com/vinh466/report-kit/main/skills/report-kit/SKILL.md): steps, which report, which block, what makes it good, mistakes
+- [Recipes](https://raw.githubusercontent.com/vinh466/report-kit/main/skills/report-kit/references/recipes.md): ten kinds of report, their sections in order
+- [Blocks](https://raw.githubusercontent.com/vinh466/report-kit/main/skills/report-kit/references/blocks.md): all fifteen, with limits, defaults and examples
+- [Formats and styles](https://raw.githubusercontent.com/vinh466/report-kit/main/skills/report-kit/references/style.md): board, page, slides; clean, sketch, ink, brand; own helpers
+
+## Optional
+
+- [Example boards](https://github.com/vinh466/report-kit/tree/main/examples)
+- [Adding a block](https://raw.githubusercontent.com/vinh466/report-kit/main/docs/EXTENDING.md)
+- [Scope](https://raw.githubusercontent.com/vinh466/report-kit/main/docs/VISION.md)

@@ -1,0 +1,12 @@
+{
+  "name": "report-kit",
+  "description": "Reports as code, drawn with Excalidraw",
+  "owner": { "name": "vinh466" },
+  "plugins": [
+    {
+      "name": "report-kit",
+      "source": "./",
+      "description": "Reports, plans, comparisons, architecture and wireframes as Excalidraw boards that people can edit and agents can read back"
+    }
+  ]
+}

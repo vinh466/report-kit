@@ -1,0 +1,18 @@
+#!/usr/bin/env -S node --disable-warning=ExperimentalWarning
+// Starts the TypeScript as it is, wherever it is installed. Node itself refuses to do that below node_modules,
+// where npm and npx put it, so the types are taken out here. This file is JavaScript for that reason.
+const [major, minor] = process.versions.node.split('.').map(Number)
+if (major < 22 || (major === 22 && minor < 18)) {
+  console.error(`✗ report-kit needs Node 22.18 or newer, this is ${process.versions.node}`)
+  process.exit(1)
+}
+const { registerHooks, stripTypeScriptTypes } = await import('node:module')
+const { readFileSync } = await import('node:fs')
+
+const src = new URL('../src/', import.meta.url).href
+registerHooks({
+  load: (url, context, next) =>
+    url.startsWith(src) ? { format: 'module', source: stripTypeScriptTypes(readFileSync(new URL(url), 'utf8')), shortCircuit: true } : next(url, context),
+})
+const { main } = await import('../src/cli.ts')
+process.exitCode = await main(process.argv.slice(2))

@@ -1,0 +1,40 @@
+{
+  "compilerOptions": {
+    "target": "esnext",
+    "module": "nodenext",
+    "lib": [
+      "esnext",
+      "dom"
+    ],
+    "types": [
+      "node"
+    ],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "paths": {
+      "report-kit": [
+        "./src/index.ts"
+      ],
+      "@excalidraw/excalidraw": [
+        "./tools/node_modules/@excalidraw/excalidraw"
+      ],
+      "react": [
+        "./tools/node_modules/@types/react"
+      ]
+    },
+    "typeRoots": [
+      "./tools/node_modules/@types"
+    ]
+  },
+  "include": [
+    "src",
+    "test",
+    "examples",
+    "tools/*.ts"
+  ]
+}

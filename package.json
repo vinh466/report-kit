@@ -1,0 +1,49 @@
+{
+  "name": "report-kit",
+  "version": "0.2.0",
+  "description": "Reports as code: an agent says what a report must tell, report-kit draws it as an Excalidraw board that people can edit and agents can read back.",
+  "license": "MIT",
+  "keywords": [
+    "report",
+    "excalidraw",
+    "agent",
+    "llm",
+    "claude-code",
+    "skill",
+    "diagram"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vinh466/report-kit.git"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "report-kit": "./bin/report-kit"
+  },
+  "files": [
+    "bin",
+    "src",
+    "skills",
+    "vendor"
+  ],
+  "scripts": {
+    "tools": "npm --prefix tools install",
+    "typecheck": "node tools/node_modules/typescript/bin/tsc",
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/*.test.ts\"",
+    "verify": "npm run typecheck && npm test",
+    "guide": "node tools/guide.ts",
+    "vendor": "node tools/vendor.ts"
+  },
+  "dependencies": {
+    "playwright-core": "^1.66.1",
+    "zod": "^4.6.7"
+  }
+}

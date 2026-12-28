@@ -1,0 +1,16 @@
+{
+  "name": "report-kit-tools",
+  "description": "What is needed to work on the kit, and not to use it. It has its own package.json because Claude Code installs development packages of a plugin too.",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@excalidraw/excalidraw": "0.18.1",
+    "@fontsource/arimo": "^6.0.1",
+    "esbuild": "^0.28.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "typescript": "^7.1.2"
+  }
+}
