@@ -17,6 +17,7 @@ export { sequence } from './blocks/sequence.ts'
 export { shots } from './blocks/shots.ts'
 export { table } from './blocks/table.ts'
 export { timeline } from './blocks/timeline.ts'
+export { tradeoffs } from './blocks/tradeoffs.ts'
 export { branch, tree } from './blocks/tree.ts'
 export { trend } from './blocks/trend.ts'
 export { brand, styles }
@@ -56,8 +57,14 @@ export type BoardInput = {
   /** The answer, first. */
   verdict: Point
   body: Block[]
-  /** What the reader must settle. Shown as D1, D2… */
-  decisions?: { ask: string; propose: string; otherwise: string }[]
+  /**
+   * What the reader must settle. Shown as D1, D2…, the one that blocks most first.
+   * Yes or no: `propose` and `otherwise`. Several ways: `options`, shown as A, B, C, the one you propose marked `good`.
+   * `byName` is for what is hard to undo: a general "ok" does not cover it.
+   */
+  decisions?: ({ ask: string; byName?: boolean } & ({ propose: string; otherwise: string } | { options: Text[] }))[]
+  /** What happens when the reader is done. A text is done now, without waiting. `after: 'D1 D2'` waits for answers. `who: 'you'` is for the reader to do. */
+  next?: (string | { do: string; after?: string; who?: 'me' | 'you' })[]
   /** How sure this is: what was run, what was only read, what is a guess. */
   basis: { ran?: string; read?: string; guessed?: string }
   sources?: [name: string, url: string][]
@@ -70,6 +77,7 @@ export const board = (b: BoardInput): Board =>
     format: b.format ?? 'board',
     style: b.style ?? 'clean',
     verdict: toPoint(b.verdict),
-    decisions: b.decisions ?? [],
+    decisions: each(b.decisions ?? [], (d) => ('options' in d ? { ...d, options: each(d.options, toPoint) } : d)),
+    next: each(b.next ?? [], (n) => (typeof n === 'string' ? { do: n } : n)),
     sources: each(b.sources ?? [], ([name, url]) => ({ name, url })),
   })

@@ -19,7 +19,7 @@ export default board({
           x: ['w1', 'w2', 'w3', 'w4', 'w5', 'w6'],
           series: [{ name: 'Wrong or missing bags', values: [6.2, 5.8, 3.9, 2.4, 0.9, 0.7] }],
         }, { unit: '%', limit: { value: 1, name: 'Target' } })],
-        [cards('What stands', [good('Order screen', 'Three taps, used on phones only'), good('Closing times', 'Per kitchen, shown first'), warn('Kitchen B', 'Works from mail, waits for a printer'), quiet('Payments', 'Monthly invoice is enough for now')])],
+        [cards('Only kitchen B is not there yet', [good('Order screen', 'Three taps, used on phones only'), good('Closing times', 'Per kitchen, shown first'), warn('Kitchen B', 'Works from mail, waits for a printer'), quiet('Payments', 'Monthly invoice is enough for now')])],
       ],
       { wide: 'left' },
     ),
@@ -34,5 +34,6 @@ export default board({
     { ask: 'Open for the six offices on the waiting list?', propose: 'Yes, from 26 January, three a week', otherwise: 'Waiting until February costs about 300 orders' },
     { ask: 'Who pays for the printer in kitchen B?', propose: 'We do: 180 USD', otherwise: 'The kitchen pays, and we wait for its budget' },
   ],
+  next: [{ do: 'Invite the first three offices', after: 'D1' }, { do: 'Order the printer', after: 'D2' }],
   basis: { ran: 'Counted from the order table, 1 December to 9 January', read: 'The mistakes come from the notes of both kitchens', guessed: 'That new offices order as much as the first eleven' },
 })

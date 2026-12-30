@@ -1,6 +1,6 @@
 {
   "name": "report-kit",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Reports as code: say what a report must tell, get an Excalidraw board that people can edit and agents can read back.",
   "author": { "name": "vinh466", "url": "https://github.com/vinh466" },
   "homepage": "https://github.com/vinh466/report-kit",

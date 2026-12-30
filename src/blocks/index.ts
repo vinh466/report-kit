@@ -14,10 +14,11 @@ import sequence from './sequence.ts'
 import shots from './shots.ts'
 import table from './table.ts'
 import timeline from './timeline.ts'
+import tradeoffs from './tradeoffs.ts'
 import tree from './tree.ts'
 import trend from './trend.ts'
 
-export const BLOCKS = { cards, table, numbers, bars, trend, flow, timeline, sequence, diagram, tree, quadrant, screens, shots, code, list }
+export const BLOCKS = { cards, table, tradeoffs, numbers, bars, trend, flow, timeline, sequence, diagram, tree, quadrant, screens, shots, code, list }
 
 export type Kind = keyof typeof BLOCKS
 export type Leaf = { [K in Kind]: z.infer<(typeof BLOCKS)[K]['schema']> }[Kind]

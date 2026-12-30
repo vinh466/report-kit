@@ -6,6 +6,7 @@ Written from the code by `npm run guide`: do not edit. Find the reader's questio
 | --- | --- |
 | What are the parts, and what state is each in? | [`cards`](#cards) |
 | How do these differ on the same questions? | [`table`](#table) |
+| What do I gain, and what do I pay, with each way? | [`tradeoffs`](#tradeoffs) |
 | How much, in one glance? | [`numbers`](#numbers) |
 | Which is larger, and by how much? | [`bars`](#bars) |
 | How did it change over time? | [`trend`](#trend) |
@@ -17,7 +18,7 @@ Written from the code by `npm run guide`: do not edit. Find the reader's questio
 | What first, when two things pull in different directions? | [`quadrant`](#quadrant) |
 | What will the person see and press? | [`screens`](#screens) |
 | What does it really look like? | [`shots`](#shots) |
-| What do I type? | [`code`](#code) |
+| What do I type? Or: which lines matter, and why? | [`code`](#code) |
 | What else should I know? Or: what do I do, one after the other? | [`list`](#list) |
 
 Every block takes a title first, and `{ note: '…' }` last for one grey line under the title. Everything is imported from `'report-kit'`.
@@ -61,6 +62,25 @@ table('Two ways to send the daily list', ['', 'By mail', 'By API'], [
 ])
 ```
 
+## tradeoffs
+
+**What do I gain, and what do I pay, with each way?**
+
+Two to four ways to go whose strong and weak points are of different kinds: designs, tools, orders of work.
+
+Not for: Ways that can be held against the same criteria: `table`. A choice that one line explains: put the options straight into `decisions`.
+
+- 2 to 4 ways, side by side
+- Each has 1 to 4 `gets` and 1 to 4 `pays`: a way that costs nothing has not been thought through
+- Mark the one you would take with `good`; use the same names again in `decisions`
+
+```ts
+tradeoffs('Three ways to keep the list current', [
+  { what: good('Reload every minute'), gets: ['Ready today', 'Nothing new to run'], pays: ['A change shows up to a minute late'], fits: 'A minute does not matter' },
+  { what: 'Push each change', gets: ['The cook sees it at once'], pays: ['A week of work', 'One more service to watch'], fits: 'Changes come in the last minutes' },
+])
+```
+
 ## numbers
 
 **How much, in one glance?**
@@ -89,6 +109,7 @@ Costs, times, counts, votes. `was` adds a second bar for before. `of` shows each
 
 Not for: More than three points in time: `trend`. Amounts that differ in kind: `numbers`. Do not make up amounts to have a chart.
 
+- A row is `[name, value]`, or an object when it has more to say
 - Up to 14 bars, none below zero; the axis always starts at 0
 - Bars stay in the order you give: put the largest first, unless the names have an order of their own
 - No tone anywhere: all bars take one colour. A tone on one or two: those stand out and the rest turn grey (not with `was`)
@@ -129,7 +150,7 @@ One path from start to end: a process, the life of a record, what a user goes th
 
 Not for: Branches or loops: `diagram`. Two or more parties that answer each other: `sequence`. More than 6 steps: a numbered `list`.
 
-- 2 to 6 steps
+- 2 to 6 steps; a step is a text, a tone, or `[title, text]`
 - Turns into a column by itself where there is no room for a row
 
 ```ts
@@ -312,16 +333,20 @@ shots('The order screen after the change', [
 
 ## code
 
-**What do I type?**
+**What do I type? Or: which lines matter, and why?**
 
-Commands to copy, a config, the shape of a message.
+Commands to copy, a config, the shape of a message. With `marks`, the few lines of source that carry a bug, a fix or a contract, each with its reason.
 
-Not for: Source code to review: give the path and what to look for instead.
+Not for: A whole file or a long diff: give the path, and show only the lines the reader must understand.
 
+- Without marks it is `code(title, text)`
+- `marks` numbers lines, counted from 1, and explains them under the code; up to 6
 - Lines are never wrapped: a line that is too long is refused, with the number of characters that fit
 
 ```ts
-code('Try it', 'npm install\nnpm run dev      # opens http://localhost:5173')
+code('Why one order in fifty was lost', 'const open = now() < closing\nawait check(user)\nif (open) await save(order)', {
+  marks: [{ line: 1, note: 'Looked at before the check' }, { line: 3, note: 'Used after it: by now the kitchen may be closed' }],
+})
 ```
 
 ## list
@@ -332,7 +357,7 @@ Short remarks of no common shape. With `numbered: true`, steps for a person to f
 
 Not for: Remarks that share a shape say more in a `table`. Do not use it for the main point: that is the verdict.
 
-- 1 to 10 items
+- 1 to 10 items; a tone marks the one that matters
 - Four or more items spread over two columns when the board is wide, but never when numbered
 
 ```ts

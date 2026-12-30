@@ -1,6 +1,6 @@
 {
   "name": "report-kit",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Reports as code: an agent says what a report must tell, report-kit draws it as an Excalidraw board that people can edit and agents can read back.",
   "license": "MIT",
   "keywords": [

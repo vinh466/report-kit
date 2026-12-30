@@ -44,3 +44,10 @@ test('the version is the same everywhere it is written', () => {
   assert.equal(json('.claude-plugin/plugin.json').version, json('package.json').version)
   assert.equal(json('.claude-plugin/marketplace.json').plugins[0].version, undefined, 'plugin.json has it; two places would disagree one day')
 })
+
+test('a snapshot of 0.2 has no next steps, and reads as before', async () => {
+  const snap = await read(join(root, 'test/fixtures/v0.2.excalidraw'))
+  assert.deepEqual(snap.byHand, [])
+  assert.deepEqual(snap.board.next, [])
+  assert.ok(snap.board.decisions.every((d) => d.propose && d.otherwise && !d.options))
+})

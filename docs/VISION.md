@@ -18,8 +18,9 @@ One person steers several agents at once. The way to stay in control is to have 
 2. **Guide.** An agent that has never seen the kit finds the right form for the question, and knows the limits before it runs into them. The guide is part of the product and is tested like the code.
 3. **Check.** A board has one question, a verdict, a proposal for every decision, and says what it rests on. It has a word limit. Problems are listed all at once, with their place and the way out.
 4. **Draw.** The real Excalidraw, in a local browser without network. Boxes hold their text and arrows, so a person can go on editing.
-5. **Read.** One `.excalidraw` file gives back the whole board as text, and what a person changed by hand. A render never overwrites that silently. Old snapshots stay readable.
-6. **Grow.** A project adds helpers and a style without touching the kit. A new block is one file.
+5. **Lead on.** The reader sees what to settle, what to type back, and what follows from each answer. What is hard to undo needs an answer of its own.
+6. **Read.** One `.excalidraw` file gives back the whole board as text, and what a person changed by hand. A render never overwrites that silently. Old snapshots stay readable.
+7. **Grow.** A project adds helpers and a style without touching the kit. A new block is one file.
 
 ## Out of scope
 
@@ -33,12 +34,15 @@ One person steers several agents at once. The way to stay in control is to have 
 
 A new block or option needs two real boards that had to work around its absence. More choices make an agent choose worse, so a block that nobody used in a quarter goes.
 
+A model picks worse among things that look alike, so a new block must answer a question no other block answers, and its page says when not to take it. If a block exists and is not chosen, write a hint or a sign in the guide, not another block.
+
 Candidates: `report-kit diff` between two snapshots; blocks that live in a project instead of in the kit.
 
 ## How we know it works
 
 - An agent finishes a board in at most three renders, without a coordinate. `[assumption: three]`
 - The reader does not ask for a board to be redrawn because it is hard to read.
+- The reader answers in one line, and the agent does not have to ask what was meant.
 - The next session picks up the work from `report-kit read` alone.
 
 If agents still write their own drawing code after two weeks of use, the blocks are wrong: look at what they drew.

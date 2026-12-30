@@ -37,5 +37,6 @@ export default board({
     ]),
   ],
   decisions: [{ ask: 'Build the web page now?', propose: 'Yes, live on 19 January', otherwise: 'Staying with mail costs about 6 wrong bags a week' }],
+  next: [{ do: 'Build the page and try it in kitchen A', after: 'D1' }],
   basis: { ran: 'Half a day in each kitchen, counting how often a list changed', read: 'The price lists of both till suppliers', guessed: 'The days of work, from our last two integrations' },
 })

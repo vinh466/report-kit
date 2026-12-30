@@ -31,5 +31,6 @@ export default board({
     list('Done means', ['Both kitchens work a whole week without the mail.', 'A late change is seen within five minutes, five times out of five.', 'Tom can be away for a day.'], { numbered: true }),
   ],
   decisions: [{ ask: 'Keep the mail as a spare in the first week?', propose: 'Yes, until Friday 23 January', otherwise: 'Without it, one outage means no lunch' }],
+  next: ['Finish the list page by the 16th', { do: 'Switch off the mail on 23 January, or right away', after: 'D1' }],
   basis: { ran: 'The list page works with last week\'s orders', guessed: 'All dates after the 16th' },
 })

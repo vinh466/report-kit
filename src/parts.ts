@@ -19,9 +19,14 @@ export const section = { title: z.string().trim().max(110), note: text(260).opti
 
 // ---- what the author's functions are made of ----
 
-export type Text = string | Point
+/** A text, a tone, or `[title, text]`: models write the last one by themselves. */
+export type Text = string | Point | [head: string, body: string]
 export type Note = { note?: string }
-export const toPoint = (t: Text): Point => (typeof t === 'string' ? { tone: 'plain', head: t } : t)
+export const toPoint = (t: Text): Point => {
+  if (typeof t === 'string') return { tone: 'plain', head: t }
+  if (Array.isArray(t) && t.length === 2 && t.every((s) => typeof s === 'string')) return { tone: 'plain', head: t[0], body: t[1] }
+  return t as Point
+}
 /** Leaves anything that is not a list alone: the schema then says what is wrong with it. */
 export const each = <T, U>(list: readonly T[], f: (t: T, i: number) => U): U[] => (Array.isArray(list) ? list.map(f) : (list as any))
 /** Drops what was not given, so that a board stays small and plain. */

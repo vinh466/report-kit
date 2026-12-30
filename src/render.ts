@@ -1,10 +1,12 @@
 // Board file in, `.excalidraw` and `.png` next to it out.
 import { existsSync } from 'node:fs'
-import { readFile, writeFile } from 'node:fs/promises'
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { createRequire, registerHooks, stripTypeScriptTypes } from 'node:module'
+import { tmpdir } from 'node:os'
 import { basename, dirname, extname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium, type Browser } from 'playwright-core'
+import { hints } from './hints.ts'
 import type { Job, Result } from './page.ts'
 import { read } from './read.ts'
 import { check, sectionNumbers, words, type Board } from './spec.ts'
@@ -77,7 +79,7 @@ async function guard(out: string): Promise<void> {
     ])
 }
 
-export type Rendered = { excalidraw: string; png: string; words: number; sections: number; decisions: number }
+export type Rendered = { excalidraw: string; png: string; words: number; sections: number; decisions: number; hints: string[]; parts: string[] }
 
 export class Renderer {
   #browser: Promise<Browser> | undefined
@@ -91,7 +93,16 @@ export class Renderer {
     if (!('png' in r)) throw new Problems(r.problems)
     await writeFile(out.excalidraw, r.excalidraw)
     await writeFile(out.png, Buffer.from(r.png, 'base64'))
-    return { ...out, ...count(job.board) }
+    // For the one who checks the board, not for the reader: so not next to it.
+    const parts: string[] = []
+    if (r.parts.length) {
+      const dir = await mkdtemp(join(tmpdir(), 'report-kit-'))
+      for (const [i, p] of r.parts.entries()) {
+        parts.push(join(dir, `${basename(stem)}-${i + 1}.png`))
+        await writeFile(parts[i]!, Buffer.from(p, 'base64'))
+      }
+    }
+    return { ...out, ...count(job.board), hints: hints(job.board), parts }
   }
 
   async #draw(job: Job): Promise<Result> {

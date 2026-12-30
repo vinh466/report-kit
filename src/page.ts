@@ -4,7 +4,31 @@ import { layout, type Sizes } from './layout.ts'
 import { styleOf, type Board } from './spec.ts'
 
 export type Job = { board: Board; images: Record<string, string> }
-export type Result = { problems: string[] } | { problems: []; excalidraw: string; png: string }
+export type Result = { problems: string[] } | { problems: []; excalidraw: string; png: string; parts: string[] }
+
+/** A picture this high is shrunk before a model sees it, and its small text is lost. */
+const HIGH = 2400
+const PART = 1600
+const PAD = 40
+
+/** The picture again in pieces, cut between sections. */
+function inParts(canvas: HTMLCanvasElement, cuts: number[]): string[] {
+  if (canvas.height <= HIGH) return []
+  const parts: string[] = []
+  let from = 0
+  while (from < canvas.height) {
+    const ahead = [...cuts.filter((c) => c > from), canvas.height]
+    const to = Math.min(canvas.height, ahead.findLast((c) => c <= from + PART) ?? ahead[0]!)
+    const c = document.createElement('canvas')
+    c.width = canvas.width
+    c.height = to - from
+    c.getContext('2d')!.drawImage(canvas, 0, -from)
+    parts.push(base64(c))
+    from = to
+  }
+  return parts
+}
+const base64 = (c: HTMLCanvasElement) => c.toDataURL('image/png').replace(/^[^,]*,/, '')
 
 async function draw({ board, images }: Job): Promise<Result> {
   // Fetches the parts of the font this board has letters for. Without them Vietnamese is drawn in two typefaces.
@@ -26,7 +50,7 @@ async function draw({ board, images }: Job): Promise<Result> {
     sizes[file] = { width: bmp.width, height: bmp.height }
   }
 
-  const { els, problems, shown } = layout(board, measure, sizes)
+  const { els, problems, shown, cuts } = layout(board, measure, sizes)
   if (problems.length) return { problems }
 
   const files: Record<string, any> = {}
@@ -50,9 +74,11 @@ async function draw({ board, images }: Job): Promise<Result> {
 
   const elements = restoreElements(els as any, null, { repairBindings: true })
   const appState = { viewBackgroundColor: style.page, exportBackground: true, exportScale: 1 }
-  const canvas = await exportToCanvas({ elements, files, appState, exportPadding: 40 })
-  const png = canvas.toDataURL('image/png').replace(/^[^,]*,/, '')
-  return { problems: [], excalidraw: serializeAsJSON(elements, appState, files, 'local'), png }
+  const canvas = await exportToCanvas({ elements, files, appState, exportPadding: PAD })
+  const top = Math.min(...elements.map((e: { y: number }) => e.y))
+  const png = base64(canvas)
+  const parts = inParts(canvas, cuts.map((c) => Math.round(c - top + PAD)))
+  return { problems: [], excalidraw: serializeAsJSON(elements, appState, files, 'local'), png, parts }
 }
 
 Object.assign(window, { draw })

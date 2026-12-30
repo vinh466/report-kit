@@ -109,7 +109,7 @@ test('arrows are held by the boxes at both ends', () => {
 
 test('what cannot fit is said, not drawn over', () => {
   const b = board({
-    ...everything, sources: [],
+    ...(everything as any), sources: [],
     body: [columns([[code('Code', 'x'.repeat(200))], [table('T', ['a', 'b', 'c', 'd', 'e'], [['x'.repeat(40), 'x'.repeat(40), 'x'.repeat(40), 'x'.repeat(40), 'x'.repeat(40)]])], [cards('C', ['c'])]])],
   })
   const { problems } = layout(b, measure, {})
