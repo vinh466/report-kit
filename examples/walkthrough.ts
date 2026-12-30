@@ -8,7 +8,7 @@ export default board({
   answers: 'What will change in my kitchen?',
   verdict: good('You get one list at 10:05, sorted by floor', 'No calls and no mails. You cook as you always do.'),
   body: [
-    flow('Your morning', [warn('Until 10:00', 'Offices still choose'), info('10:05', 'Your list is ready'), good('11:45', 'One bag per floor is picked up')]),
+    flow('Your list is ready at 10:05', [warn('Until 10:00', 'Offices still choose'), info('10:05', 'Your list is ready'), good('11:45', 'One bag per floor is picked up')]),
     screens('This is all you see', [
       { name: 'Your list', on: 'phone', parts: [ui.heading('Thursday', '118 lunches'), ui.item(info('Floor 1', '12 soups, 8 salads')), ui.item(info('Floor 2', '14 soups, 11 salads')), ui.button('Print', 'plain')] },
       { name: 'A late change', on: 'phone', parts: [ui.heading('Thursday', '119 lunches'), ui.pin(ui.item(warn('Floor 3: one soup more')), 'You may say no.'), ui.row(ui.button('Seen', 'good'), ui.button('Too late', 'bad'))] },

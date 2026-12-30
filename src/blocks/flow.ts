@@ -13,7 +13,7 @@ export default block({
     asks: 'What happens, step by step?',
     use: 'One path from start to end: a process, the life of a record, what a user goes through. A tone marks the step that matters.',
     not: 'Branches or loops: `diagram`. Two or more parties that answer each other: `sequence`. More than 6 steps: a numbered `list`.',
-    rules: ['2 to 6 steps', 'Turns into a column by itself where there is no room for a row'],
+    rules: ['2 to 6 steps; a step is a text, a tone, or `[title, text]`', 'Turns into a column by itself where there is no room for a row'],
     example: `flow('How an order is made', [
   plain('Picked', 'Before 10:00, on the phone'),
   info('Sent to the kitchen', 'One list per kitchen, at 10:05'),

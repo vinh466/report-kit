@@ -19,7 +19,7 @@ export const FORMATS = {
   slides: { width: 1160, words: 700 },
 } as const
 export type Format = keyof typeof FORMATS
-export const LIMITS = { sections: 12, decisions: 5 } as const
+export const LIMITS = { sections: 12, decisions: 6, next: 8 } as const
 
 const Columns = z.strictObject({
   kind: z.literal('columns'),
@@ -31,6 +31,26 @@ export type Block = Leaf | Columns
 const Block = z.discriminatedUnion('kind', [Leaf, Columns] as any) as unknown as z.ZodType<Block>
 
 const styleNames = Object.keys(styles) as [StyleName, ...StyleName[]]
+
+const Decision = z
+  .strictObject({ ask: text(200), propose: text(260).optional(), otherwise: text(260).optional(), options: z.array(point(80, 200)).min(2).max(4).optional(), byName: z.boolean().optional() })
+  .superRefine((d, ctx) => {
+    const bad = (path: string[], message: string) => ctx.addIssue({ code: 'custom', path, message })
+    if (!d.options) {
+      for (const k of ['propose', 'otherwise'] as const) if (!d[k]) bad([k], 'is missing')
+      return
+    }
+    if (d.propose || d.otherwise) bad([], 'has options, so leave out propose and otherwise: mark the option you propose with good(…) and say in its text what it brings')
+    const picks = d.options.filter((o) => o.tone === 'good').length
+    if (picks !== 1) bad(['options'], picks ? 'has more than one option marked good; mark only the one you propose' : 'mark the option you propose with good(…). The reader decides faster against a proposal')
+  })
+export type Decision = z.infer<typeof Decision>
+
+const Next = z.strictObject({
+  do: text(200),
+  after: z.string().regex(/^D\d( D\d)*$/, 'name the decisions it waits for, like "D1" or "D1 D2"').optional(),
+  who: z.enum(['me', 'you']).optional(),
+})
 
 export const Board = z
   .strictObject({
@@ -45,12 +65,20 @@ export const Board = z
     answers: text(180).refine((s) => s.endsWith('?'), 'write the question this board answers, ending with "?"'),
     verdict: point(170, 360),
     body: z.array(Block).min(1).max(LIMITS.sections),
-    decisions: z.array(z.strictObject({ ask: text(200), propose: text(260), otherwise: text(260) })).max(LIMITS.decisions),
+    decisions: z.array(Decision).max(LIMITS.decisions),
+    /** Boards from before 0.3 have none. */
+    next: z.array(Next).max(LIMITS.next).default([]),
     basis: z
       .strictObject({ ran: text(500).optional(), read: text(500).optional(), guessed: text(500).optional() })
       .refine((b) => b.ran || b.read || b.guessed, 'say what this rests on: ran, read or guessed'),
     sources: z.array(z.strictObject({ name: text(120), url: z.url() })).max(12),
   })
+  .superRefine((b, ctx) =>
+    b.next.forEach((n, i) => {
+      for (const d of n.after?.split(' ') ?? [])
+        if (Number(d.slice(1)) < 1 || Number(d.slice(1)) > b.decisions.length) ctx.addIssue({ code: 'custom', path: ['next', i, 'after'], message: `there is no ${d}; the board has ${b.decisions.length || 'no'} decisions` })
+    }),
+  )
 export type Board = z.infer<typeof Board>
 export const styleOf = (b: Board): Style => (typeof b.style === 'string' ? styles[b.style] : b.style)
 
@@ -60,7 +88,7 @@ export function sectionNumbers(board: Board): Map<Leaf, number> {
   return new Map(all.filter((b) => b.title).map((b, i) => [b, i + 1]))
 }
 
-const NOT_PROSE = new Set(['kind', 'part', 'step', 'tone', 'id', 'at', 'from', 'to', 'file', 'url', 'lang', 'format', 'style', 'taken', 'kit', 'wide', 'on', 'now', 'unit'])
+const NOT_PROSE = new Set(['kind', 'part', 'step', 'tone', 'id', 'at', 'from', 'to', 'file', 'url', 'lang', 'format', 'style', 'taken', 'kit', 'wide', 'on', 'now', 'unit', 'after', 'who'])
 export function words(value: unknown): number {
   if (typeof value === 'string') return value.split(/\s+/).filter(Boolean).length
   if (Array.isArray(value)) return value.reduce((n: number, v) => n + words(v), 0)
@@ -93,14 +121,15 @@ function explain(root: unknown, i: z.core.$ZodIssue): string[] {
       if (typeof i.input === 'number') return say(`is ${i.input}, the least is ${i.minimum}`)
       return say(size === 0 ? 'is empty' : `has ${size} ${unit}, it needs at least ${i.minimum}`)
     case 'unrecognized_keys':
-      return say(`does not know ${i.keys.map((k) => `"${k}"`).join(', ')}`)
+      return say(`does not know ${i.keys.map((k) => `"${k}"`).join(', ')}${i.path.length > 2 && i.keys.some((k) => FOR_ALL.has(k)) ? '; it is said once for the whole block, in the { … } at the end' : ''}`)
     case 'invalid_value':
       return say(`${i.input === undefined ? 'is missing' : `cannot be ${JSON.stringify(i.input)?.slice(0, 60)}`}; choose ${i.values.map((v) => JSON.stringify(v)).join(', ')}`)
     case 'invalid_union': {
       // Two shapes are possible: explain the one the author was going for.
       if (i.path.at(-1) === 'style' && typeof i.input === 'string') return say(`there is no style ${JSON.stringify(i.input)}; choose ${styleNames.map((n) => `"${n}"`).join(', ')}, or make one with brand('#rrggbb')`)
       if (i.path.at(-1) === 'kind') return say(`there is no block ${JSON.stringify((i.input as any)?.kind)}; choose ${[...Object.keys(BLOCKS), 'columns'].map((k) => `"${k}"`).join(', ')}`)
-      const closest = [...i.errors].sort((a, b) => depth(b) - depth(a))[0]
+      const other = (l: z.core.$ZodIssue[]) => Number(l.some((e) => !e.path.length && e.code === 'invalid_type'))
+      const closest = [...i.errors].sort((a, b) => depth(b) - depth(a) || other(a) - other(b))[0]
       if (!closest?.length) return say(`is not something this place takes: ${JSON.stringify(i.input)?.slice(0, 80)}`)
       return closest.flatMap((e) => explain(root, { ...e, path: [...i.path, ...e.path] } as z.core.$ZodIssue))
     }
@@ -112,13 +141,15 @@ function explain(root: unknown, i: z.core.$ZodIssue): string[] {
   }
 }
 
+/** Options of a block that authors tend to write on a row. */
+const FOR_ALL = new Set(['of', 'unit', 'limit', 'names', 'now', 'numbered', 'marks'])
 const depth = (issues: z.core.$ZodIssue[]) => Math.max(0, ...issues.map((i) => i.path.length))
 
 function where(root: unknown, path: PropertyKey[]): string {
   const out: string[] = []
   let v: any = root
   const name = (x: any) => {
-    const n = x?.title || x?.head || x?.name || x?.caption || x?.ask || x?.label
+    const n = x?.title || x?.head || x?.do || x?.name || x?.caption || x?.ask || x?.label
     return typeof n === 'string' ? ` «${n.length > 40 ? n.slice(0, 39) + '…' : n}»` : ''
   }
   for (let i = 0; i < path.length; i++) {

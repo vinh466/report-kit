@@ -5,7 +5,7 @@ import type { Guide } from './blocks/block.ts'
 
 const SKILL = new URL('../skills/report-kit/', import.meta.url)
 const page = (path: string) => readFileSync(new URL(path, SKILL), 'utf8')
-export const TOPICS = ['blocks', 'recipes', 'style'] as const
+export const TOPICS = ['blocks', 'recipes', 'loop', 'style'] as const
 
 export function guide(topic?: string): string {
   if (!topic) return page('SKILL.md').replace(/^---[\s\S]*?---\s*/, '')

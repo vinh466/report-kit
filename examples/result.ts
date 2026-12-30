@@ -35,5 +35,6 @@ export default board({
     ]),
   ],
   decisions: [{ ask: 'Start on Monday if the fix passes on Friday?', propose: 'Yes, with the mail as a spare', otherwise: 'One more week by mail, about 6 wrong bags' }],
+  next: ['Fix what failed and run all 15 cases again', { do: 'Start in kitchen A on Monday', after: 'D1' }],
   basis: { ran: 'All 15 cases, on the real tablet, with orders from 8 January', read: 'Nothing was taken from reading alone', guessed: 'That kitchen B behaves the same: its tablet is not there yet' },
 })

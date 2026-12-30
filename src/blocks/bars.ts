@@ -1,13 +1,13 @@
 import { z } from 'zod'
-import { Tone, section, tag, text, type Note } from '../parts.ts'
+import { Tone, each, given, section, tag, text, type Note } from '../parts.ts'
 import { LINE } from '../scene.ts'
 import { block } from './block.ts'
 
-type Bar = { name: string; value: number; was?: number; tone?: Tone; note?: string }
+type Bar = [name: string, value: number, note?: string] | { name: string; value: number; was?: number; tone?: Tone; note?: string }
 type Options = Note & { unit?: string; of?: number; limit?: { value: number; name: string }; names?: { was: string; now: string } }
 
 /** Amounts compared by length. */
-export const bars = (title: string, rows: Bar[], o: Options = {}) => ({ kind: 'bars' as const, title, ...o, rows })
+export const bars = (title: string, rows: Bar[], o: Options = {}) => ({ kind: 'bars' as const, title, ...o, rows: each(rows, (r) => (Array.isArray(r) ? given({ name: r[0], value: r[1], note: r[2] }) : r)) as Exclude<Bar, unknown[]>[] })
 
 const amount = z.number().min(0)
 const WORDS = { vi: { was: 'Trước', now: 'Bây giờ' }, en: { was: 'Before', now: 'Now' } }
@@ -37,7 +37,7 @@ export default block({
     asks: 'Which is larger, and by how much?',
     use: 'Costs, times, counts, votes. `was` adds a second bar for before. `of` shows each bar as a share of a whole or a quota. `limit` draws a line, such as a budget.',
     not: 'More than three points in time: `trend`. Amounts that differ in kind: `numbers`. Do not make up amounts to have a chart.',
-    rules: ['Up to 14 bars, none below zero; the axis always starts at 0', 'Bars stay in the order you give: put the largest first, unless the names have an order of their own', 'No tone anywhere: all bars take one colour. A tone on one or two: those stand out and the rest turn grey (not with `was`)', 'With `was`, say what the two bars are in `names`, or they are called before and now'],
+    rules: ['A row is `[name, value]`, or an object when it has more to say', 'Up to 14 bars, none below zero; the axis always starts at 0', 'Bars stay in the order you give: put the largest first, unless the names have an order of their own', 'No tone anywhere: all bars take one colour. A tone on one or two: those stand out and the rest turn grey (not with `was`)', 'With `was`, say what the two bars are in `names`, or they are called before and now'],
     example: `bars('Where the twelve minutes go', [
   { name: 'Collect orders by phone', value: 7, was: 25, note: 'Three offices still call' },
   { name: 'Write the kitchen lists', value: 3, was: 15 },

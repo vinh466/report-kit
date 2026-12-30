@@ -69,8 +69,10 @@ report-kit guide                             # how to write a good board; also: 
 
 Open the `.excalidraw` on excalidraw.com or in your editor's Excalidraw extension. Drawing happens on your machine, and the page that draws has no network.
 
-- **15 blocks**: cards, table, numbers, bars, trend, flow, timeline, sequence, diagram, tree, quadrant, screens, shots, code, list. [All of them, with examples](skills/report-kit/references/blocks.md)
-- **10 recipes**: status, choice, plan, result, incident, explainer, research, screens, coverage, handover. [Which sections, in which order](skills/report-kit/references/recipes.md)
+- **16 blocks**: cards, table, tradeoffs, numbers, bars, trend, flow, timeline, sequence, diagram, tree, quadrant, screens, shots, code, list. [All of them, with examples](skills/report-kit/references/blocks.md)
+- **An end that leads on**: what the reader must settle as D1 A, B, C, what to type back, and what happens after each answer. [From the board to the next piece of work](skills/report-kit/references/loop.md)
+- **Hints**: a render says where another block would be read faster, or a question leads nowhere
+- **13 recipes**: status, choice, questions, design, plan, result, review, incident, explainer, research, screens, coverage, handover. [Which sections, in which order](skills/report-kit/references/recipes.md)
 - **3 formats and 4 styles**: board, page, slides; clean, sketch, ink, your brand colour. [When to use which](skills/report-kit/references/style.md)
 - **Your own**: helpers next to your boards, or a new block in one file. [Extending](docs/EXTENDING.md)
 
@@ -94,6 +96,8 @@ claude plugin marketplace add ./ # try your copy in Claude Code, in place
 | `src/layout.ts`, `src/pen.ts`, `src/scene.ts` | Order and formats; shapes that blocks share; Excalidraw elements and the check for collisions |
 | `src/render.ts`, `src/page.ts` | Node's side and the browser's side of drawing |
 | `src/read.ts` | From a snapshot back to text |
+| `src/reply.ts` | How a reader answers, and what an answer covers |
+| `src/hints.ts` | Advice after a render. Silent when in doubt |
 | `skills/report-kit/` | The guide for LLMs. `references/blocks.md` is written by `npm run guide` |
 | `vendor/` | Excalidraw and fonts, made by `npm run vendor`. [Licences](vendor/NOTICE.md) |
 

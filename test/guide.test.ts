@@ -41,7 +41,7 @@ test('the skill names every block, and only what exists', () => {
   const skill = guide()
   for (const k of kinds) assert.ok(skill.includes(`\`${k}\``), `${k} is not in SKILL.md`)
   const recipes = guide('recipes')
-  for (const [, name] of recipes.matchAll(/^\d+\. `(\w+)`/gm)) assert.ok(kinds.includes(name as Kind) || name === 'decisions' || name === 'sources', `a recipe uses ${name}`)
+  for (const [, name] of recipes.matchAll(/^\d+\. `(\w+)`/gm)) assert.ok(kinds.includes(name as Kind) || ['decisions', 'next', 'sources'].includes(name!), `a recipe uses ${name}`)
   for (const [, file] of recipes.matchAll(/`([\w-]+\.ts)`/g)) assert.ok(readdirSync(new URL('../examples', import.meta.url)).includes(file!), `there is no example ${file}`)
   assert.throws(() => guide('pie'), /nothing on "pie"/)
 })

@@ -2,6 +2,7 @@
 import { readFile } from 'node:fs/promises'
 import { blockOf } from './blocks/index.ts'
 import { flat, say } from './parts.ts'
+import { sayDecisions, sayNext } from './reply.ts'
 import { hash, same, type El, type Mark } from './scene.ts'
 import { Board, sectionNumbers, type Block } from './spec.ts'
 import { VERSION, newer } from './version.ts'
@@ -42,7 +43,8 @@ function byHand(els: El[], keys: string[], mark: (e: El) => Mark | undefined): s
   const near = (e: El) => {
     const away = (o: El) =>
       Math.hypot(Math.max(o.x - e.x - e.width, 0, e.x - o.x - o.width), Math.max(2 * (o.y - e.y - e.height), 0, e.y - o.y - o.height))
-    const o = ours.filter((o) => o.type === 'text').sort((a, b) => away(a) - away(b))[0]
+    // The line that says how to answer stands close to every question, but nobody means that line.
+    const o = ours.filter((o) => o.type === 'text' && mark(o)!.k !== 'decisions.reply').sort((a, b) => away(a) - away(b))[0]
     return o ? ` (next to ${mark(o)!.k}: ${quote(text(o).slice(0, 60))})` : ''
   }
   const inBox = (e: El) => (e.containerId ? els.find((o) => o.id === e.containerId) : undefined) ?? e
@@ -69,7 +71,7 @@ export function toMarkdown({ board: b, byHand }: Snapshot): string {
     out.push('', ...(n ? [`## ${n}. ${x.title}`] : []), ...(x.note ? [x.note] : []), ...blockOf(x).say(x))
   }
   b.body.forEach(block)
-  if (b.decisions.length) out.push('', '## To settle', ...b.decisions.map((d, i) => `- D${i + 1}. ${flat(d.ask)} Proposed: ${flat(d.propose)} Otherwise: ${flat(d.otherwise)}`))
+  out.push(...sayDecisions(b), ...sayNext(b))
   out.push('', '## Rests on')
   for (const k of ['ran', 'read', 'guessed'] as const) if (b.basis[k]) out.push(`- ${k}: ${flat(b.basis[k])}`)
   out.push(...b.sources.map((s) => `- source: [${s.name}](${s.url})`))

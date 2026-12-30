@@ -26,5 +26,6 @@ export default board({
     flow('What the cook does with a late change', ['Hears the beep', warn('Reads the yellow row'), good('Taps "Seen"', 'The office gets "is being cooked"'), quiet('Or "Too late"', 'The office gets a call from us')]),
   ],
   decisions: [{ ask: 'May a cook refuse a late change?', propose: 'Yes, with one tap', otherwise: 'Then we promise the office something we do not control' }],
+  next: [{ do: 'Draw what the office sees after "Too late"', after: 'D1' }, { do: 'Show this sketch to both cooks', who: 'you' }],
   basis: { read: 'Notes from a morning in each kitchen', guessed: 'That one beep is loud enough' },
 })
